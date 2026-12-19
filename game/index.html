@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Drift — Archipelago Sorties</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<div id="title" class="overlay">
+  <div class="title-card">
+    <div class="kicker">SABLE COAST AIR MAIL · EST. 1962</div>
+    <h1>KESTREL&nbsp;DRIFT</h1>
+    <p class="tag">One little prop plane, five green islands, and a sky full of errands.
+    Thread the ember rings, drop cargo on the buoy, then put her down on a strip
+    barely longer than your courage.</p>
+    <div class="missions">
+      <button class="mission" data-mission="rings">
+        <b>1 · Ember Ring Run</b><span>Thread 8 glowing rings over the archipelago against the clock.</span>
+      </button>
+      <button class="mission" data-mission="cargo">
+        <b>2 · Cargo for Gull Rock</b><span>Carry three crates out and drop them onto the harbour buoy.</span>
+      </button>
+      <button class="mission" data-mission="landing">
+        <b>3 · Short-Strip Landing</b><span>Crosswind, low fuel, one short strip. Land soft or swim.</span>
+      </button>
+      <button class="mission" data-mission="free">
+        <b>4 · Free Flight</b><span>No clock, no cargo. Just the islands and the evening light.</span>
+      </button>
+    </div>
+    <div class="controls">
+      <span><kbd>W</kbd><kbd>S</kbd> pitch</span><span><kbd>A</kbd><kbd>D</kbd> bank</span>
+      <span><kbd>Q</kbd><kbd>E</kbd> rudder</span><span><kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle</span>
+      <span><kbd>Mouse</kbd> steer</span><span><kbd>F</kbd> flaps</span><span><kbd>G</kbd> gear</span>
+      <span><kbd>Space</kbd> drop / brake</span><span><kbd>C</kbd> camera</span><span><kbd>P</kbd> pause</span>
+    </div>
+    <p class="hint">Click a sortie to take off. Sound starts on your first click — <kbd>M</kbd> mutes.</p>
+  </div>
+</div>
+
+<div id="debrief" class="overlay hidden">
+  <div class="title-card small">
+    <div class="kicker" id="debrief-kicker">SORTIE COMPLETE</div>
+    <h2 id="debrief-title">Well flown</h2>
+    <div id="debrief-grade">A</div>
+    <p id="debrief-body"></p>
+    <div class="missions">
+      <button class="mission" id="again"><b>Fly it again</b><span>Same sortie, fresh fuel.</span></button>
+      <button class="mission" id="tomenu"><b>Back to the hangar</b><span>Pick another sortie.</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="paused" class="overlay hidden">
+  <div class="title-card small">
+    <h2>Paused</h2>
+    <p class="tag">The kettle is on. Press <kbd>P</kbd> to keep flying.</p>
+    <div class="missions">
+      <button class="mission" id="resume"><b>Resume</b><span>Back into the sky.</span></button>
+      <button class="mission" id="quitmenu"><b>Abandon sortie</b><span>Return to the hangar.</span></button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

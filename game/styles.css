@@ -1,0 +1,40 @@
+/* Kestrel Drift — page chrome. The 3D world and HUD are canvases; DOM is only menus. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #101c2c;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #f3ead8; }
+#gl, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { pointer-events: none; }
+.overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(10,18,32,.18), rgba(10,18,32,.55)); z-index: 5; }
+.overlay.hidden { display: none; }
+.title-card { max-width: 760px; width: min(92vw, 760px); padding: 28px 34px 22px;
+  background: linear-gradient(165deg, rgba(16,28,44,.88), rgba(24,36,52,.82));
+  border: 1px solid rgba(255,196,110,.45); border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,230,190,.25);
+  backdrop-filter: blur(3px); text-align: center; }
+.title-card.small { max-width: 520px; }
+.kicker { letter-spacing: .34em; font-size: 11px; color: #ffc46e; font-weight: 700; }
+h1 { font-size: clamp(40px, 7vw, 68px); letter-spacing: .06em; line-height: 1.02; margin: 8px 0 6px;
+  color: #fff4dc; text-shadow: 0 3px 0 #b4632a, 0 10px 28px rgba(0,0,0,.6); }
+h2 { font-size: 34px; letter-spacing: .04em; color: #fff4dc; margin: 6px 0; }
+.tag { font-size: 15px; line-height: 1.5; color: #e8dcc2; max-width: 620px; margin: 0 auto 16px; }
+.missions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.mission { text-align: left; cursor: pointer; padding: 13px 15px; border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255,196,110,.16), rgba(255,255,255,.05));
+  border: 1px solid rgba(255,196,110,.4); color: #f3ead8; font: inherit;
+  transition: transform .12s ease, background .12s ease, border-color .12s ease; }
+.mission:hover, .mission:focus-visible { transform: translateY(-2px);
+  background: linear-gradient(160deg, rgba(255,196,110,.32), rgba(255,255,255,.1));
+  border-color: #ffc46e; outline: none; }
+.mission b { display: block; font-size: 16px; color: #ffd9a0; margin-bottom: 3px; }
+.mission span { font-size: 12.5px; line-height: 1.4; color: #d9cdb2; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center;
+  font-size: 12px; color: #cbbd9c; margin-bottom: 8px; }
+kbd { display: inline-block; padding: 1px 6px; margin-right: 2px; border-radius: 5px;
+  background: #22344c; border: 1px solid #4a6484; border-bottom-width: 2px;
+  color: #ffe9c4; font-family: inherit; font-size: 11px; font-weight: 700; }
+.hint { font-size: 12px; color: #a99a7c; }
+#debrief-grade { font-size: 84px; font-weight: 800; line-height: 1; color: #ffc46e;
+  text-shadow: 0 4px 0 #b4632a, 0 14px 34px rgba(0,0,0,.6); margin: 4px 0; }
+#debrief-body { font-size: 15px; line-height: 1.55; color: #e8dcc2; margin-bottom: 16px; white-space: pre-line; }
+@media (max-width: 640px) { .missions { grid-template-columns: 1fr; } }
