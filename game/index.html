@@ -1,70 +1,74 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kestrel Drift — Archipelago Sorties</title>
-<link rel="stylesheet" href="styles.css">
+<title>Kestrel Drift II — 6 Sorties, 5 Islands, Storm &amp; Night Mail</title>
+<meta name="description" content="A golden-hour archipelago flight game: ring runs, cargo drops, short-strip landings, a storm rescue and night mail over five islands. Keyboard + mouse, fully offline.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="gl"></canvas>
-<canvas id="hud"></canvas>
+<canvas id="game"></canvas>
 
-<div id="title" class="overlay">
-  <div class="title-card">
-    <div class="kicker">SABLE COAST AIR MAIL · EST. 1962</div>
-    <h1>KESTREL&nbsp;DRIFT</h1>
-    <p class="tag">One little prop plane, five green islands, and a sky full of errands.
-    Thread the ember rings, drop cargo on the buoy, then put her down on a strip
-    barely longer than your courage.</p>
-    <div class="missions">
-      <button class="mission" data-mission="rings">
-        <b>1 · Ember Ring Run</b><span>Thread 8 glowing rings over the archipelago against the clock.</span>
-      </button>
-      <button class="mission" data-mission="cargo">
-        <b>2 · Cargo for Gull Rock</b><span>Carry three crates out and drop them onto the harbour buoy.</span>
-      </button>
-      <button class="mission" data-mission="landing">
-        <b>3 · Short-Strip Landing</b><span>Crosswind, low fuel, one short strip. Land soft or swim.</span>
-      </button>
-      <button class="mission" data-mission="free">
-        <b>4 · Free Flight</b><span>No clock, no cargo. Just the islands and the evening light.</span>
-      </button>
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div id="hud-mission">
+      <div id="hud-sortie">Ring Run</div>
+      <div id="hud-objective">Fly through the gold ring</div>
     </div>
-    <div class="controls">
-      <span><kbd>W</kbd><kbd>S</kbd> pitch</span><span><kbd>A</kbd><kbd>D</kbd> bank</span>
-      <span><kbd>Q</kbd><kbd>E</kbd> rudder</span><span><kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle</span>
-      <span><kbd>Mouse</kbd> steer</span><span><kbd>F</kbd> flaps</span><span><kbd>G</kbd> gear</span>
-      <span><kbd>Space</kbd> drop / brake</span><span><kbd>C</kbd> camera</span><span><kbd>P</kbd> pause</span>
-    </div>
-    <p class="hint">Click a sortie to take off. Sound starts on your first click — <kbd>M</kbd> mutes.</p>
+    <canvas id="hud-compass" width="360" height="40"></canvas>
+    <div id="hud-scorebox"><span class="hud-label">SCORE</span><span id="hud-score">0</span></div>
+  </div>
+  <div id="hud-banner"></div>
+  <div id="hud-warn"></div>
+  <div id="hud-left">
+    <div class="gauge"><span class="hud-label">ALT</span><span id="hud-alt">0 ft</span><span id="hud-agl" class="hud-sub">AGL 0 ft</span></div>
+    <div class="gauge"><span class="hud-label">SPEED</span><span id="hud-spd">0 kt</span></div>
+    <div class="gauge"><span class="hud-label">HEADING</span><span id="hud-hdg">000° N</span></div>
+  </div>
+  <div id="hud-right">
+    <canvas id="hud-map" width="168" height="168"></canvas>
+    <div class="bar"><span class="hud-label">FUEL</span><div class="bar-track"><div id="hud-fuel-fill"></div></div></div>
+    <div class="bar"><span class="hud-label">HULL</span><div class="bar-track"><div id="hud-hull-fill"></div></div></div>
+    <div class="bar"><span class="hud-label">THROTTLE</span><div class="bar-track"><div id="hud-throttle-fill"></div></div></div>
+    <div id="hud-keys">Arrows/WASD fly · Shift/Ctrl throttle<br>Space action · C camera · M mute · Esc menu</div>
   </div>
 </div>
 
-<div id="debrief" class="overlay hidden">
-  <div class="title-card small">
-    <div class="kicker" id="debrief-kicker">SORTIE COMPLETE</div>
-    <h2 id="debrief-title">Well flown</h2>
-    <div id="debrief-grade">A</div>
-    <p id="debrief-body"></p>
-    <div class="missions">
-      <button class="mission" id="again"><b>Fly it again</b><span>Same sortie, fresh fuel.</span></button>
-      <button class="mission" id="tomenu"><b>Back to the hangar</b><span>Pick another sortie.</span></button>
+<div id="menu">
+  <div id="menu-inner">
+    <div id="menu-kicker">✈ THE AURELIA ARCHIPELAGO · 5 ISLANDS</div>
+    <h1>Kestrel Drift <span>II</span></h1>
+    <p id="menu-sub">6 sorties — ring run, cargo drop, short-strip landing, storm rescue,
+      night mail &amp; free flight — in a red seaplane over towns, windmills, lighthouses and open sea.</p>
+    <div id="sortie-grid"></div>
+    <div id="menu-controls">
+      <b>Fly</b> arrows / WASD / mouse &nbsp;·&nbsp; <b>Throttle</b> Shift / Ctrl &nbsp;·&nbsp;
+      <b>Space</b> drop / action &nbsp;·&nbsp; <b>C</b> chase ⇄ cockpit &nbsp;·&nbsp; <b>B</b> brake &nbsp;·&nbsp; <b>M</b> mute
     </div>
+    <div id="menu-best"></div>
   </div>
 </div>
 
-<div id="paused" class="overlay hidden">
-  <div class="title-card small">
-    <h2>Paused</h2>
-    <p class="tag">The kettle is on. Press <kbd>P</kbd> to keep flying.</p>
-    <div class="missions">
-      <button class="mission" id="resume"><b>Resume</b><span>Back into the sky.</span></button>
-      <button class="mission" id="quitmenu"><b>Abandon sortie</b><span>Return to the hangar.</span></button>
+<div id="results" class="hidden">
+  <div id="results-card">
+    <div id="results-grade">S</div>
+    <h2 id="results-title">Sortie complete</h2>
+    <p id="results-detail"></p>
+    <div id="results-buttons">
+      <button id="btn-again">Fly again (R)</button>
+      <button id="btn-menu">All sorties (Esc)</button>
     </div>
   </div>
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/world.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
