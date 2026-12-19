@@ -1,187 +1,75 @@
-// missions.js — the four sorties of the Sable Coast mail run. Each mission is a small
-// state machine the main loop feeds with flight events; each knows its objective text,
-// its target marker, and how it grades you at the end.
-import { RINGS, RING_RADIUS, BUOY, RUNWAYS, clamp, rad } from './world.js';
-import { headingDeg } from './flight.js';
+/* Kestrel Drift II — 6 sorties: definitions, scoring, grades (pure). */
+(function (root) {
+  'use strict';
+  var SORTIES = [
+    { id: 'rings',   icon: '◎', name: 'Ring Run',        time: 'golden', wind: 3,
+      brief: 'Thread 8 glowing rings over Aurelia and Brine Cay. Centre hits score double.',
+      start: { x: -250, y: 330, z: -1750, heading: 0.12 } },
+    { id: 'cargo',   icon: '▣', name: 'Cargo Drop',      time: 'day', wind: 5,
+      brief: 'Drop 3 supply crates (Space) onto the marked zones. Closer to the bullseye, more points.',
+      start: { x: 900, y: 420, z: -1500, heading: -0.4 } },
+    { id: 'landing', icon: '✈', name: 'Short-Strip Landing', time: 'golden', wind: 4,
+      brief: 'Fly the circuit and put her down gently on Dunehaven strip. Slow, flat, centred.',
+      start: { x: 1950, y: 380, z: -3900, heading: 0.5 } },
+    { id: 'storm',   icon: '⚡', name: 'Storm Rescue',    time: 'storm', wind: 16,
+      brief: 'A fishing boat is taking water in the squall. Fly low over its flare, then race home.',
+      start: { x: 1500, y: 360, z: 600, heading: 0.9 } },
+    { id: 'night',   icon: '☾', name: 'Night Mail',      time: 'night', wind: 2,
+      brief: 'Carry the mail by moonlight: touch 3 lighthouse beacons, land at Ember Isle.',
+      start: { x: -900, y: 420, z: -600, heading: -2.2 } },
+    { id: 'free',    icon: '✦', name: 'Free Flight',     time: 'golden', wind: 3,
+      brief: 'Five islands, no orders. Score for low passes, steep banks and altitude.',
+      start: { x: 0, y: 380, z: -2100, heading: 0 } }
+  ];
 
-export const MISSIONS = {
-  rings: {
-    title: 'Ember Ring Run',
-    spawn: { pos: [0, 26 + 2.35, 470], heading: 0, speed: 0, throttle: 0, onGround: true },
-    brief: 'Take off north, then thread all 8 ember rings. The lit ring is next.',
-  },
-  cargo: {
-    title: 'Cargo for Gull Rock',
-    spawn: { pos: [0, 26 + 2.35, 470], heading: 0, speed: 0, throttle: 0, onGround: true },
-    brief: 'Three crates aboard. Drop each one (Space) onto the harbour buoy at Gull Rock.',
-  },
-  landing: {
-    title: 'Short-Strip Landing',
-    spawn: { pos: [250, 330, 1250], heading: 90, speed: 52, throttle: 0.42, gear: false, fuel: 22 },
-    brief: 'Eastbound for Tern Shoal. Gear down (G), flaps (F), land soft on the short strip and stop.',
-  },
-  free: {
-    title: 'Free Flight',
-    spawn: { pos: [-500, 380, 650], heading: 35, speed: 55, throttle: 0.55, gear: false },
-    brief: 'The archipelago is yours. Rings glow if you fancy them; land anywhere you dare.',
-  },
-};
-
-export function newMission(id) {
-  return {
-    id, time: 0, score: 0, done: false, failed: false, message: '', messageT: 0,
-    ringIndex: 0, ringStates: RINGS.map(() => 'todo'),
-    cratesLeft: id === 'cargo' ? 3 : 0, crates: [], drops: [],
-    bestLanding: null, tookOff: false, landed: false,
-  };
-}
-
-export function objective(m, plane) {
-  if (m.done) return 'Sortie complete — well flown.';
-  switch (m.id) {
-    case 'rings': {
-      if (!plane.onGround || m.tookOff) {
-        if (m.ringIndex < RINGS.length)
-          return `Ring ${m.ringIndex + 1} of ${RINGS.length} — follow the amber pillar`;
-        return 'All rings threaded! Land back at Kestrel Home to finish.';
-      }
-      return 'Full throttle (Shift), rotate at 55 kt, climb north to the first ring.';
-    }
-    case 'cargo':
-      if (m.cratesLeft > 0 || m.crates.some((c) => !c.landed))
-        return `Crates left: ${m.cratesLeft} — drop over the Gull Rock buoy (Space)`;
-      return 'All cargo away. Bring her home to Kestrel Home and land.';
-    case 'landing':
-      return plane.onGround && m.landed
-        ? 'Roll out and stop on the strip. Space is the brake.'
-        : 'Tern Shoal strip ahead-east. Slow, gear, flaps, aim for the numbers.';
-    default:
-      return 'Free flight — C for cockpit, rings and strips are yours to play with.';
+  function ringCourse() {
+    var pts = [], i;
+    var route = [[-180,330,-1050],[120,380,-350],[420,430,420],[950,470,1050],
+                 [1650,440,1500],[2300,400,1850],[2750,430,2350],[2100,520,2900]];
+    for (i = 0; i < route.length; i++) pts.push({ x: route[i][0], y: route[i][1], z: route[i][2], r: 95 });
+    return pts;
   }
-}
-
-export function targetFor(m, plane) {
-  if (m.id === 'rings' && m.ringIndex < RINGS.length) {
-    const r = RINGS[m.ringIndex];
-    return { x: r.x, y: r.y, z: r.z };
+  function cargoZones() {
+    return [ { x: 350, z: 250, r: 150, name: 'Aurelia market' },
+             { x: 2550, z: 1750, r: 150, name: 'Brine Cay dock' },
+             { x: -2400, z: -1750, r: 150, name: 'Ember Isle green' } ];
   }
-  if (m.id === 'cargo' && (m.cratesLeft > 0 || m.crates.some((c) => !c.landed)))
-    return { x: BUOY.x, y: 130, z: BUOY.z };
-  if (m.id === 'landing') {
-    const rw = RUNWAYS[1];
-    return { x: rw.x - 150, y: 90, z: rw.z, pillar: false };
-  }
-  if ((m.id === 'rings' || m.id === 'cargo') && !m.done && m.tookOff)
-    return { x: RUNWAYS[0].x, y: 120, z: RUNWAYS[0].z, pillar: false };
-  void plane;
-  return null;
-}
-
-// Feed one frame of flight into the mission. ev comes from stepFlight.
-export function stepMission(m, plane, ev, dt, hooks) {
-  if (m.done) return;
-  m.time += dt;
-  if (m.messageT > 0) m.messageT -= dt;
-  if (!plane.onGround && plane.pos[1] > 60) m.tookOff = true;
-
-  // Ring threading: crossing the ring's plane inside its radius counts, either direction.
-  if (m.id === 'rings' || m.id === 'free') {
-    const i = m.ringIndex;
-    if (i < RINGS.length) {
-      const r = RINGS[i];
-      const d = Math.hypot(plane.pos[0] - r.x, plane.pos[1] - r.y, plane.pos[2] - r.z);
-      if (d < RING_RADIUS * 0.92) {
-        m.ringStates[i] = 'done';
-        m.ringIndex++;
-        if (m.ringIndex < RINGS.length) m.ringStates[m.ringIndex] = 'active';
-        const centred = clamp(1 - d / RING_RADIUS, 0, 1);
-        m.score += Math.round(600 + centred * 700);
-        say(m, `Ring ${i + 1} threaded${centred > 0.72 ? ' — dead centre!' : ''} +${Math.round(600 + centred * 700)}`);
-        hooks.chime(centred);
-      }
-    }
-  }
-  if (m.ringStates.every((s) => s === 'todo') && (m.id === 'rings' || m.id === 'free'))
-    m.ringStates[0] = 'active';
-
-  // Cargo crates fall under a little parachute and splash or thud where they land.
-  for (const cr of m.crates) {
-    if (cr.landed) continue;
-    cr.vy -= 9.81 * dt * 0.62;
-    cr.vx *= 1 - dt * 0.35; cr.vz *= 1 - dt * 0.35;
-    cr.pos[0] += cr.vx * dt; cr.pos[1] += cr.vy * dt; cr.pos[2] += cr.vz * dt;
-    cr.spin += dt * 0.8;
-    if (cr.pos[1] <= 2.2) {
-      cr.pos[1] = 2.2; cr.landed = true;
-      const dist = Math.hypot(cr.pos[0] - BUOY.x, cr.pos[2] - BUOY.z);
-      const pts = dist < BUOY.radius ? Math.round(900 - dist * 9) : Math.max(0, Math.round(300 - dist * 0.7));
-      m.score += pts;
-      m.drops.push(dist);
-      say(m, dist < BUOY.radius
-        ? `Crate on the buoy — ${Math.round(dist)} m from centre! +${pts}`
-        : `Crate down ${Math.round(dist)} m from the buoy. +${pts}`);
-      hooks.splash(dist < BUOY.radius);
-    }
+  function mailBeacons() {
+    return [ { x: 803, y: 300, z: 294, name: 'Aurelia light' },
+             { x: -2225, y: 300, z: -1758, name: 'Ember light' },
+             { x: -2750, y: 330, z: -1950, name: 'Ember Isle' } ];
   }
 
-  if (ev.landing) {
-    m.landed = true;
-    if (!m.bestLanding || ev.landing.quality > m.bestLanding.quality) m.bestLanding = ev.landing;
-    if (ev.landing.damage > 0) say(m, `Touchdown: ${ev.landing.verdict} (hull ${Math.round(plane.hull)}%)`);
-    else say(m, `Touchdown: ${ev.landing.verdict}. The kettle stays unspilt.`);
-    hooks.thud(ev.landing);
+  /* Scoring helpers — all pure, all unit-tested. */
+  function ringScore(distFromCentre, ringR, speed) {
+    if (distFromCentre > ringR) return 0;
+    var centre = 1 - distFromCentre / ringR;
+    return Math.round(100 + centre * 200 + Math.max(0, speed - 60));
   }
-  if (ev.splashed) finish(m, false, 'She is a boat now, briefly. The gulls send their regards.');
-  if (ev.crashed && !ev.splashed) finish(m, false, 'The Kestrel is firewood. The mail, somehow, survives.');
+  function cargoScore(dist, zoneR) {
+    if (dist > zoneR * 2.2) return 0;
+    return Math.max(10, Math.round(300 * (1 - dist / (zoneR * 2.2))));
+  }
+  function landingScore(touchdownVy, speed, centreOffset) {
+    if (touchdownVy < -14 || speed > 78) return 0;
+    var soft = Math.max(0, 1 - Math.abs(touchdownVy) / 14);
+    var slow = Math.max(0, 1 - Math.max(0, speed - 34) / 44);
+    var centred = Math.max(0, 1 - centreOffset / 160);
+    return Math.round(150 + soft * 250 + slow * 150 + centred * 150);
+  }
+  function grade(score, par) {
+    var ratio = par > 0 ? score / par : 0;
+    if (ratio >= 0.92) return 'S';
+    if (ratio >= 0.75) return 'A';
+    if (ratio >= 0.55) return 'B';
+    if (ratio >= 0.35) return 'C';
+    return 'D';
+  }
+  var PARS = { rings: 2100, cargo: 800, landing: 650, storm: 700, night: 800, free: 600 };
 
-  // Completion checks.
-  const stopped = plane.onGround && plane.speed < 2.5 && m.tookOff;
-  if (m.id === 'rings' && m.ringIndex >= RINGS.length && stopped && m.landed) {
-    m.score += Math.max(0, Math.round(2400 - m.time * 6)) + Math.round(plane.hull * 6);
-    finish(m, true, `Eight rings in ${fmtTime(m.time)}, home in one piece.`);
-  }
-  if (m.id === 'cargo' && m.cratesLeft === 0 && m.crates.every((c) => c.landed) && stopped && m.landed) {
-    m.score += Math.round(plane.hull * 6) + Math.max(0, Math.round(1200 - m.time * 3));
-    finish(m, true, `Cargo delivered: ${m.drops.map((d) => Math.round(d) + ' m').join(', ')} from the buoy.`);
-  }
-  if (m.id === 'landing' && stopped && m.landed) {
-    const onStrip = m.bestLanding && m.bestLanding.runway === RUNWAYS[1].name;
-    m.score += Math.round((m.bestLanding ? m.bestLanding.quality : 0) * 14)
-      + Math.round(plane.hull * 8) + (onStrip ? 700 : 0);
-    finish(m, onStrip && plane.hull > 35,
-      onStrip ? `Down on Tern Shoal: ${m.bestLanding.verdict}, sink ${m.bestLanding.sink.toFixed(1)} m/s.`
-              : 'You stopped, but not on the strip. The sheep are unimpressed.');
-  }
-  if (plane.fuel <= 0 && plane.onGround && plane.speed < 2 && m.id !== 'free' && !m.done && m.tookOff)
-    finish(m, false, 'Out of fuel and out of sky. A long walk home.');
-}
-
-export function dropCrate(m, plane) {
-  if (m.cratesLeft <= 0 || plane.onGround) return false;
-  m.cratesLeft--;
-  const h = rad(headingDeg(plane));
-  m.crates.push({
-    pos: [plane.pos[0], plane.pos[1] - 2.5, plane.pos[2]],
-    vx: Math.sin(h) * plane.speed, vy: plane.vy, vz: -Math.cos(h) * plane.speed,
-    spin: 0, landed: false,
-  });
-  say(m, 'Crate away!');
-  return true;
-}
-
-function say(m, text) { m.message = text; m.messageT = 3.6; }
-function finish(m, ok, text) {
-  if (m.done) return;
-  m.done = true; m.failed = !ok; m.finishText = text;
-}
-export function grade(m, plane) {
-  if (m.failed) return '—';
-  const s = m.score + plane.hull * 4;
-  if (m.id === 'free') return '✈';
-  if (s > 8200) return 'S';
-  if (s > 6200) return 'A';
-  if (s > 4200) return 'B';
-  if (s > 2200) return 'C';
-  return 'D';
-}
-export const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  var api = { SORTIES: SORTIES, ringCourse: ringCourse, cargoZones: cargoZones,
+    mailBeacons: mailBeacons, ringScore: ringScore, cargoScore: cargoScore,
+    landingScore: landingScore, grade: grade, PARS: PARS };
+  root.KDMissions = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
