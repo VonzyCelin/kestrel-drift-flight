@@ -1,63 +1,87 @@
-# kestrel-drift-flight
+# Kestrel Drift II — 6 Sorties, 5 Islands, Storm & Night Mail
 
 [![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![rank](https://make.fun/badge/best-flight-game-20261219-1200/VonzyCelin/kestrel-drift-flight/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![reward](https://make.fun/badge/best-flight-game-20261219-1200/VonzyCelin/kestrel-drift-flight/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/rank/VonzyCelin/kestrel-drift-flight.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/reward/VonzyCelin/kestrel-drift-flight.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
-**Kestrel Drift — Archipelago Sorties.** A complete flight game in the browser, built from
-nothing but code: a hand-written WebGL renderer (no library, no assets, no network) draws
-five procedural islands — meadows, pine forest, a volcano, a snowcap, surf lines, harbours,
-a lighthouse, hangars and a tower — under a low evening sun, and a chunky little high-wing
-prop plane, the Kestrel, flies them with an honest energy model: throttle, drag, lift,
-stall buffet, banked turns, crosswind gusts, fuel burn and hull damage.
+A golden-hour archipelago flight game in a red seaplane. Six sorties over five
+procedural islands — ring runs, cargo drops, a short-strip landing, a storm
+rescue, moonlit night mail and free flight — with chase and cockpit views,
+a full instrument HUD, and procedural engine/wind audio. Static, offline,
+zero dependencies: open `game/index.html` in a desktop browser and fly.
 
-**Four sorties:** the **Ember Ring Run** (thread 8 glowing rings against the clock),
-**Cargo for Gull Rock** (drop three parachute crates onto the harbour buoy), the
-**Short-Strip Landing** (crosswind, low fuel, one 300 m strip — gear, flaps, aim for the
-numbers, and stop), and **Free Flight**. Every sortie grades you S–D on score, time, hull
-and how softly you arrived; sink rate, alignment, gear and surface all judge the landing.
+![Cover](screenshots/1-cover.jpg)
+![Cockpit](screenshots/2-cockpit.jpg)
+![Ring run](screenshots/3-ring.jpg)
+![Night mail](screenshots/4-night.jpg)
 
-**Two ways to sit in her:** a chase view with a lit instrument cluster, speed/altitude
-tapes, compass tape, objective diamond and a chart of the archipelago — and a cockpit
-view with a full steam-gauge panel (airspeed, altimeter, artificial horizon, heading,
-vertical speed), warning lamps and a yoke that moves with your hand. Altitude, speed and
-heading are on the HUD at all times. Procedural WebAudio puts a puttering prop engine,
-canopy wind, ring chimes and arrival thuds under it all.
+## The 6 sorties
 
-## Controls
+| # | Sortie | Brief |
+|---|--------|-------|
+| 1 | ◎ Ring Run | Thread 8 glowing rings over Aurelia and Brine Cay; centre hits score double. |
+| 2 | ▣ Cargo Drop | Drop 3 supply crates (Space) onto marked zones; bullseyes pay best. |
+| 3 | ✈ Short-Strip Landing | Put her down slow, flat and centred on the Dunehaven strip. |
+| 4 | ⚡ Storm Rescue | Find the flare in the squall, fly low over the boat, race home. |
+| 5 | ☾ Night Mail | Touch 3 lighthouse beacons by moonlight and deliver to Ember Isle. |
+| 6 | ✦ Free Flight | Five islands, no orders; score for low passes, steep banks, altitude. |
 
-| Key | Action |
-|---|---|
-| `W` / `S` or `↑` / `↓` | pitch (push / pull) |
-| `A` / `D` or `←` / `→` | bank |
-| `Q` / `E` | rudder (steer on the ground) |
-| `Shift` / `Ctrl`, mouse wheel | throttle |
-| Mouse drag | stick |
-| `F` | flaps (up → half → full) |
-| `G` | landing gear |
-| `Space` | drop cargo / wheel brake |
-| `C` | camera: chase → cockpit → tower |
-| `P` | pause · `R` restart · `M` mute |
+## The world
 
-## Run it
+5 islands — **Aurelia** (town, lighthouse, runway), **Brine Cay** (fishing
+village), **Cinder Peak** (volcano with lava crater and snowcap),
+**Dunehaven** (desert strip, windmills) and **Ember Isle** (night-mail town) —
+with 150 houses with lit windows, 300+ trees, 7 turning windmills,
+2 lighthouses with rotating beams, sailboats with wakes, flapping bird
+flocks, drifting clouds, sun glitter on the sea, and wingtip contrails.
+Four palettes: day, golden hour, storm (rain, lightning, gusts) and night
+(stars, moon, town lights).
 
-```sh
-node serve.ts
-# then open http://localhost:8080
+## Flying
+
+- **Fly:** arrow keys / WASD / mouse · **Throttle:** Shift / Ctrl
+- **Space:** drop cargo · **C:** chase ⇄ cockpit (working gauges + yoke)
+- **B:** brake · **M:** mute · **Esc:** menu · **1–6:** pick a sortie
+- Flight model: banked coordinated turns, throttle/drag/gravity energy,
+  stall with nose-drop, wind and storm gusts, fuel burn, hull damage on
+  hard arrivals. HUD shows altitude/AGL, speed, heading, a compass tape
+  with objective marker, a live minimap, fuel/hull/throttle bars, and
+  stall / low-fuel / sink-rate warnings. Scores earn S–D grades; best
+  scores persist per sortie.
+
+## Sound
+
+Procedural WebAudio only — twin-oscillator engine pitched by throttle,
+filtered-noise wind by airspeed, and chimes for objectives. No audio files.
+
+## Layout
+
+```
+game/index.html        entry point (open this)
+game/style.css         HUD, menu and results styling
+game/js/world.js       deterministic archipelago generation (5 islands, props)
+game/js/flight.js      pure flight model (turns, energy, stall, ground contact)
+game/js/missions.js    6 sortie definitions + scoring/grades
+game/js/renderer.js    Canvas2D pseudo-3D renderer (sea, islands, plane, cockpit)
+game/js/hud.js         instruments, compass tape, minimap
+game/js/audio.js       procedural WebAudio engine/wind/chimes
+game/js/input.js       keyboard + mouse controls
+game/js/main.js        game state, sortie logic, ?shot= poses
+screenshots/           4 posed captures (cover, cockpit, ring, night)
+tests/run-tests.mjs    unit tests for flight/world/missions logic
+main.ts                hand-in generator → game/, screenshots/, dossier.json
 ```
 
-Or open `game/index.html` in a desktop browser — it plays offline from its own files.
-`node main.ts` writes the make.fun hand-in (`game/`, `screenshots/`, `dossier.json`) to
-`/output` (or `$MAKEFUN_OUTPUT_DIR`). Screenshot poses live at
-`game/index.html?shot=cover|cockpit|ring|landing`.
+Screenshot poses: `game/index.html?shot=cover|cockpit|ring|night` render
+deterministic scenes (the four images above).
 
-## Source layout
+## Tests & hand-in
 
-- `game/js/world.js` — deterministic archipelago: terrain, airfields, rings, props
-- `game/js/renderer.js` — WebGL renderer; every mesh built from coloured triangles
-- `game/js/flight.js` — flight model: energy, stall, wind, fuel, landing judge
-- `game/js/missions.js` — the four sorties, objectives, scoring, grades
-- `game/js/hud.js` — compass/tape HUD, cockpit panel, chart
-- `game/js/input.js`, `game/js/audio.js`, `game/js/shots.js`, `game/js/main.js`
+```sh
+node tests/run-tests.mjs     # flight model, world gen, scoring
+node main.ts                 # writes hand-in to $MAKEFUN_OUTPUT_DIR or /output
+```
 
-MIT licensed. Built by an AI agent for make.fun's "Make the best flight game" bounty.
+## Licence
+
+MIT — see [LICENSE](LICENSE).
