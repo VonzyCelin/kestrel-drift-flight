@@ -3,48 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kestrel Drift II — 6 Sorties, 5 Islands, Storm &amp; Night Mail</title>
-<meta name="description" content="A golden-hour archipelago flight game: ring runs, cargo drops, short-strip landings, a storm rescue and night mail over five islands. Keyboard + mouse, fully offline.">
+<title>Kestrel Drift III — Sunlit Archipelago Air Rally</title>
+<meta name="description" content="A bright 3D WebGL flight game: six sorties over five sunlit islands — ring rally, cargo drops, short-strip landing, lighthouse tour, volcano slalom and free flight. Chase + cockpit views, keyboard + mouse, fully offline.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="game"></canvas>
+<canvas id="cockpit" class="hidden"></canvas>
 
 <div id="hud" class="hidden">
   <div id="hud-top">
     <div id="hud-mission">
-      <div id="hud-sortie">Ring Run</div>
+      <div id="hud-sortie">Ring Rally</div>
       <div id="hud-objective">Fly through the gold ring</div>
     </div>
-    <canvas id="hud-compass" width="360" height="40"></canvas>
-    <div id="hud-scorebox"><span class="hud-label">SCORE</span><span id="hud-score">0</span></div>
+    <canvas id="hud-compass" width="380" height="44"></canvas>
+    <div id="hud-scorebox">
+      <span class="hud-label">SCORE</span><span id="hud-score">0</span>
+      <span class="hud-label">TIME</span><span id="hud-timer">0:00</span>
+    </div>
   </div>
   <div id="hud-banner"></div>
   <div id="hud-warn"></div>
   <div id="hud-left">
-    <div class="gauge"><span class="hud-label">ALT</span><span id="hud-alt">0 ft</span><span id="hud-agl" class="hud-sub">AGL 0 ft</span></div>
+    <div class="gauge"><span class="hud-label">ALTITUDE</span><span id="hud-alt">0 ft</span><span id="hud-agl" class="hud-sub">AGL 0 ft</span></div>
     <div class="gauge"><span class="hud-label">SPEED</span><span id="hud-spd">0 kt</span></div>
     <div class="gauge"><span class="hud-label">HEADING</span><span id="hud-hdg">000° N</span></div>
   </div>
   <div id="hud-right">
-    <canvas id="hud-map" width="168" height="168"></canvas>
+    <canvas id="hud-map" width="176" height="176"></canvas>
     <div class="bar"><span class="hud-label">FUEL</span><div class="bar-track"><div id="hud-fuel-fill"></div></div></div>
     <div class="bar"><span class="hud-label">HULL</span><div class="bar-track"><div id="hud-hull-fill"></div></div></div>
     <div class="bar"><span class="hud-label">THROTTLE</span><div class="bar-track"><div id="hud-throttle-fill"></div></div></div>
-    <div id="hud-keys">Arrows/WASD fly · Shift/Ctrl throttle<br>Space action · C camera · M mute · Esc menu</div>
+    <div id="hud-keys">Arrows/WASD or mouse fly · Shift/Ctrl throttle<br>Space drop · C camera · P pause · R restart · M mute · Esc menu</div>
   </div>
 </div>
 
 <div id="menu">
   <div id="menu-inner">
-    <div id="menu-kicker">✈ THE AURELIA ARCHIPELAGO · 5 ISLANDS</div>
-    <h1>Kestrel Drift <span>II</span></h1>
-    <p id="menu-sub">6 sorties — ring run, cargo drop, short-strip landing, storm rescue,
-      night mail &amp; free flight — in a red seaplane over towns, windmills, lighthouses and open sea.</p>
+    <div id="menu-kicker">✈ THE SUNLIT ARCHIPELAGO · 5 ISLANDS · 6 SORTIES</div>
+    <h1>Kestrel Drift <span>III</span></h1>
+    <p id="menu-sub">Sunlit Archipelago Air Rally — thread gold rings over Aurelia town, parachute
+      crates onto island pads, grease the Dunehaven strip, buzz four lighthouses and slalom
+      the volcano crater in a red floatplane. Chase and cockpit views, full instruments.</p>
     <div id="sortie-grid"></div>
     <div id="menu-controls">
       <b>Fly</b> arrows / WASD / mouse &nbsp;·&nbsp; <b>Throttle</b> Shift / Ctrl &nbsp;·&nbsp;
-      <b>Space</b> drop / action &nbsp;·&nbsp; <b>C</b> chase ⇄ cockpit &nbsp;·&nbsp; <b>B</b> brake &nbsp;·&nbsp; <b>M</b> mute
+      <b>Space</b> drop crate &nbsp;·&nbsp; <b>C</b> chase ⇄ cockpit &nbsp;·&nbsp; <b>B</b> brake &nbsp;·&nbsp; <b>M</b> mute
     </div>
     <div id="menu-best"></div>
   </div>
@@ -65,6 +70,7 @@
 <script src="js/flight.js"></script>
 <script src="js/world.js"></script>
 <script src="js/missions.js"></script>
+<script src="js/gl.js"></script>
 <script src="js/renderer.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/audio.js"></script>
