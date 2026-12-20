@@ -1,10 +1,11 @@
-// Kestrel Drift II — 6 Sorties, 5 Islands, Storm & Night Mail (v2 push, fresh build).
+// Kestrel Drift III — Sunlit Archipelago Air Rally (v3 push, fresh WebGL build).
 // Hand-in entrypoint: copies this repo's game/ (static, offline, keyboard + mouse) and
-// screenshots/ (4 renders: golden-hour cover, cockpit, ring run, night mail) to /output
-// and writes /output/dossier.json with the vendored make.fun buildDossier library, so the
-// dossier the judge reads is exactly what the scorer recomputes from the same files.
-// The game itself: six sorties (ring run, cargo drop, short-strip landing, storm rescue,
-// night mail, free flight) over five procedural islands, chase + cockpit views, full HUD.
+// screenshots/ (4 renders: sunlit ring-rally cover, lit cockpit, volcano slalom, menu)
+// to /output and writes /output/dossier.json with the vendored make.fun buildDossier
+// library, so the dossier the judge reads is exactly what the scorer recomputes.
+// The game itself: six sorties (ring rally, cargo drop, short-strip landing, lighthouse
+// tour, volcano slalom, free flight) over five procedural islands in hand-written WebGL,
+// chase + cockpit views, full instrument HUD, procedural audio.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
